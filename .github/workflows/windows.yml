@@ -1,0 +1,16 @@
+name: Build Windows plugin
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build VST3
+        run: |
+          (Get-Content CMakeLists.txt) -replace 'COPY_PLUGIN_AFTER_BUILD TRUE','COPY_PLUGIN_AFTER_BUILD FALSE' | Set-Content CMakeLists.txt
+          cmake -B build -A x64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build build --config Release --target WobbleAxe_VST3 --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WobbleAxe-Windows-VST3
+          path: build/WobbleAxe_artefacts/Release/VST3
